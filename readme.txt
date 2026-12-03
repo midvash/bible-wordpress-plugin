@@ -117,7 +117,7 @@ The calls, what each one sends, and when:
 
 No personal data is sent: no IP address, no visitor ID, no cookies, no analytics.
 
-**Versions licensed from API.Bible** (ARA, ARC, NAA, NTLH, NVT, NLT, NTV and The Message) come from the same API, which serves them only to this plugin: one chapter and up to 25 verses per call, cached for at most 7 days. The text is shown with the publisher's copyright notice and "Text provided by API.Bible".
+**Versions licensed from API.Bible** (ARA, ARC, NAA, NTLH, NVT, NLT, NTV and The Message) come from the same API, which serves them only to this plugin: one chapter and up to 25 verses per call, cached for at most 7 days.
 
 * **Service provider.** Midvash (https://midvash.com)
 * **Terms of Service.** https://midvash.com/terms
@@ -139,7 +139,7 @@ This plugin does **not** collect, store or transmit any visitor data. No cookies
 == Changelog ==
 
 = 1.1.0 =
-* **New:** eight versions licensed from API.Bible: ARA, ARC, NAA, NTLH and NVT in Portuguese, NLT and The Message in English, NTV in Spanish. Tooltips and the Bible Verse block show the passage (up to 25 verses) with the publisher's notice and "Text provided by API.Bible".
+* **New:** eight versions licensed from API.Bible: ARA, ARC, NAA, NTLH and NVT in Portuguese, NLT and The Message in English, NTV in Spanish. Tooltips and the Bible Verse block show the passage (up to 25 verses).
 * **Changed:** the verse of the day stays in the language's default version when one of those is chosen.
 
 = 1.0.3 =
@@ -263,7 +263,7 @@ This plugin does **not** collect, store or transmit any visitor data. No cookies
 == Upgrade Notice ==
 
 = 1.1.0 =
-Adds ARA, ARC, NAA, NTLH, NVT, NLT, NTV and The Message, licensed from API.Bible, with the publisher's notice and API.Bible's read report.
+Adds ARA, ARC, NAA, NTLH, NVT, NLT, NTV and The Message, licensed from API.Bible, in tooltips and the Bible Verse block.
 
 = 1.0.3 =
 Ready for WordPress 7.2: the Bible Verse block moves to block API version 3 and works in the iframed editor.

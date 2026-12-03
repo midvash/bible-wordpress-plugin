@@ -248,8 +248,7 @@ class MVBR_Books {
 	/**
 	 * Versions licensed from API.Bible (Bible Society of Brazil and Tyndale).
 	 * Their text may not be redistributed: api.midvash.com serves them only to
-	 * the plugin key, a short passage at a time, and the plugin shows the
-	 * publisher's notice with it.
+	 * the plugin key, a short passage at a time.
 	 */
 	const LICENSED_VERSIONS = array(
 		'ara'  => array( 'name' => 'Almeida Revista e Atualizada', 'shortName' => 'ARA', 'language' => 'pt-br' ),
@@ -270,22 +269,6 @@ class MVBR_Books {
 	 */
 	public static function is_licensed( $slug ) {
 		return isset( self::LICENSED_VERSIONS[ strtolower( trim( (string) $slug ) ) ] );
-	}
-
-	/**
-	 * Line API.Bible asks to show with its text, in the version's language.
-	 *
-	 * @param string $language Version language (pt-br, en, es).
-	 * @return string
-	 */
-	public static function licensed_attribution( $language ) {
-		if ( 0 === strpos( $language, 'pt' ) ) {
-			return 'Texto fornecido por API.Bible.';
-		}
-		if ( 0 === strpos( $language, 'es' ) ) {
-			return 'Texto proporcionado por API.Bible.';
-		}
-		return 'Text provided by API.Bible.';
 	}
 
 	/**

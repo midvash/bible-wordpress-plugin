@@ -145,7 +145,8 @@ class MVBR_Block {
 		// Version attribution as returned by the API alongside the text, falling
 		// back to the (cached) catalogue entry for responses that predate it.
 		$copyright = ( ! empty( $data['copyright'] ) && is_string( $data['copyright'] ) ) ? $data['copyright'] : '';
-		if ( '' === $copyright ) {
+		// A version licensed from API.Bible is shown with no notice.
+		if ( '' === $copyright && empty( $data['licensed'] ) ) {
 			$version_meta = $api->get_version_meta( $version );
 			$copyright    = ( $version_meta && ! empty( $version_meta['copyright'] ) ) ? (string) $version_meta['copyright'] : '';
 		}

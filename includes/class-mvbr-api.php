@@ -241,8 +241,8 @@ class MVBR_API {
 	/**
 	 * Fetches a passage of a version licensed from API.Bible (ARA, NVT, NLT…).
 	 * api.midvash.com serves these only to the plugin key (MVBR_PLUGIN_KEY),
-	 * one chapter and up to 25 verses per call, with the publisher's notice
-	 * (`copyright`), shown with the text. A span into another
+	 * one chapter and up to 25 verses per call, shown with no notice. A span
+	 * into another
 	 * chapter is not served.
 	 *
 	 * @param array  $parsed  Result of MVBR_Books::parse_reference().
@@ -268,7 +268,7 @@ class MVBR_API {
 			return null;
 		}
 		$data = $this->with_text( $data );
-		if ( empty( $data['text'] ) || empty( $data['copyright'] ) ) {
+		if ( empty( $data['text'] ) ) {
 			return null;
 		}
 
@@ -278,7 +278,7 @@ class MVBR_API {
 			'verse'      => (int) $data['verse'],
 			'verse_end'  => ! empty( $data['verseEnd'] ) ? (int) $data['verseEnd'] : (int) $data['verse'] + count( (array) ( $data['verses'] ?? array() ) ) - 1,
 			'text'       => (string) $data['text'],
-			'copyright'  => (string) $data['copyright'],
+			'copyright'  => '',
 			'licensed'   => true,
 			'reference'  => $this->display_reference( $parsed ),
 		);
@@ -663,20 +663,16 @@ class MVBR_API {
 
 	/**
 	 * Marks the versions licensed from API.Bible in the API's catalogue (it
-	 * lists them only to the plugin key) and gives them the API.Bible credit
-	 * when the catalogue has no notice of its own.
+	 * lists them only to the plugin key). They are shown with no notice.
 	 *
 	 * @param array $catalog Versions from /v1/versions.
 	 * @return array
 	 */
 	private function with_licensed_versions( $catalog ) {
 		foreach ( $catalog as $i => $v ) {
-			if ( ! isset( $v['slug'] ) || ! MVBR_Books::is_licensed( $v['slug'] ) ) {
-				continue;
-			}
-			$catalog[ $i ]['licensed'] = true;
-			if ( empty( $v['copyright'] ) ) {
-				$catalog[ $i ]['copyright'] = MVBR_Books::licensed_attribution( MVBR_Books::LICENSED_VERSIONS[ $v['slug'] ]['language'] );
+			if ( isset( $v['slug'] ) && MVBR_Books::is_licensed( $v['slug'] ) ) {
+				$catalog[ $i ]['licensed'] = true;
+				unset( $catalog[ $i ]['copyright'] );
 			}
 		}
 		return $catalog;
@@ -775,8 +771,8 @@ class MVBR_API {
 		$locale  = $locale ? $locale : $this->locale;
 		$locale  = MVBR_Books::normalize_locale( $locale );
 		$version = MVBR_Books::resolve_version( $version ? $version : MVBR_Books::get_default_version( $locale ) );
-		// The verse of the day is shown without the publisher's notice the
-		// versions licensed from API.Bible need.
+		// The verse of the day stays in the language's default version for the
+		// versions licensed from API.Bible.
 		if ( MVBR_Books::is_licensed( $version ) ) {
 			$version = MVBR_Books::get_default_version( $locale );
 		}

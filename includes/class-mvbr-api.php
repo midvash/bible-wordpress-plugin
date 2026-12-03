@@ -242,8 +242,7 @@ class MVBR_API {
 	 * Fetches a passage of a version licensed from API.Bible (ARA, NVT, NLT…).
 	 * api.midvash.com serves these only to the plugin key (MVBR_PLUGIN_KEY),
 	 * one chapter and up to 25 verses per call, with the publisher's notice
-	 * (`copyright`), shown with the text, and a FUMS token (`fums_token`) the
-	 * visitor's browser reports (assets/js/mvbr-fums.js). A span into another
+	 * (`copyright`), shown with the text. A span into another
 	 * chapter is not served.
 	 *
 	 * @param array  $parsed  Result of MVBR_Books::parse_reference().
@@ -280,7 +279,6 @@ class MVBR_API {
 			'verse_end'  => ! empty( $data['verseEnd'] ) ? (int) $data['verseEnd'] : (int) $data['verse'] + count( (array) ( $data['verses'] ?? array() ) ) - 1,
 			'text'       => (string) $data['text'],
 			'copyright'  => (string) $data['copyright'],
-			'fums_token' => ! empty( $data['fumsToken'] ) ? (string) $data['fumsToken'] : '',
 			'licensed'   => true,
 			'reference'  => $this->display_reference( $parsed ),
 		);
@@ -777,8 +775,8 @@ class MVBR_API {
 		$locale  = $locale ? $locale : $this->locale;
 		$locale  = MVBR_Books::normalize_locale( $locale );
 		$version = MVBR_Books::resolve_version( $version ? $version : MVBR_Books::get_default_version( $locale ) );
-		// The verse of the day is shown without the publisher's notice and the
-		// FUMS report the versions licensed from API.Bible need.
+		// The verse of the day is shown without the publisher's notice the
+		// versions licensed from API.Bible need.
 		if ( MVBR_Books::is_licensed( $version ) ) {
 			$version = MVBR_Books::get_default_version( $locale );
 		}

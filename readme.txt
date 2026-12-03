@@ -119,11 +119,6 @@ No personal data is sent: no IP address, no visitor ID, no cookies, no analytics
 
 **Versions licensed from API.Bible** (ARA, ARC, NAA, NTLH, NVT, NLT, NTV and The Message) come from the same API, which serves them only to this plugin: one chapter and up to 25 verses per call, cached for at most 7 days. The text is shown with the publisher's copyright notice and "Text provided by API.Bible".
 
-API.Bible's terms require a read report (FUMS) for its text on the web. When a visitor opens a tooltip of one of those versions, or a Bible Verse block with one stays visible for 5 seconds, the **visitor's browser** sends one request to `https://fums.api.bible/f3` with the passage's token and two random ids kept in the browser's storage (one per device, one per session). As any web request, it reaches API.Bible with the visitor's IP address. Nothing is sent for the other versions, and known bots never send it.
-
-* **Service provider.** API.Bible, by American Bible Society (https://api.bible)
-* **Terms of Service and Privacy Policy.** https://api.bible/terms-and-conditions
-
 * **Service provider.** Midvash (https://midvash.com)
 * **Terms of Service.** https://midvash.com/terms
 * **Privacy Policy.** https://midvash.com/privacy
@@ -132,7 +127,7 @@ If you deactivate the plugin, no further calls are made.
 
 == Privacy ==
 
-This plugin does **not** collect, store or transmit any visitor data. No cookies are set, no analytics scripts are loaded, no third-party trackers are injected. Verse lookups are anonymous: the upstream API receives only the verse reference being looked up, not who is looking it up. AJAX rate limiting buckets requests by a salted hash of the requester's IP that lives in the WordPress transient store for 60 seconds and is then discarded — the raw IP is never stored. The one exception is the read report (FUMS) of the versions licensed from API.Bible, sent by the visitor's browser to API.Bible; see External services.
+This plugin does **not** collect, store or transmit any visitor data. No cookies are set, no analytics scripts are loaded, no third-party trackers are injected. Verse lookups are anonymous: the upstream API receives only the verse reference being looked up, not who is looking it up. AJAX rate limiting buckets requests by a salted hash of the requester's IP that lives in the WordPress transient store for 60 seconds and is then discarded — the raw IP is never stored.
 
 == Screenshots ==
 
@@ -145,7 +140,6 @@ This plugin does **not** collect, store or transmit any visitor data. No cookies
 
 = 1.1.0 =
 * **New:** eight versions licensed from API.Bible: ARA, ARC, NAA, NTLH and NVT in Portuguese, NLT and The Message in English, NTV in Spanish. Tooltips and the Bible Verse block show the passage (up to 25 verses) with the publisher's notice and "Text provided by API.Bible".
-* **New:** for those versions only, the visitor's browser reports each view to API.Bible (FUMS), as its terms require. See External services.
 * **Changed:** the verse of the day stays in the language's default version when one of those is chosen.
 
 = 1.0.3 =

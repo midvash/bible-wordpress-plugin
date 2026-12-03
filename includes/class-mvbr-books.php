@@ -249,7 +249,7 @@ class MVBR_Books {
 	 * Versions licensed from API.Bible (Bible Society of Brazil and Tyndale).
 	 * Their text may not be redistributed: api.midvash.com serves them only to
 	 * the plugin key, a short passage at a time, and the plugin shows the
-	 * publisher's notice with it and reports each view to API.Bible (FUMS).
+	 * publisher's notice with it.
 	 */
 	const LICENSED_VERSIONS = array(
 		'ara'  => array( 'name' => 'Almeida Revista e Atualizada', 'shortName' => 'ARA', 'language' => 'pt-br' ),

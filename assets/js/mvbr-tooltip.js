@@ -291,11 +291,6 @@
         // Attribution sent by the API with the text wins over the catalogue's.
         setCopyright(tooltip, data.copyright || config.version_copyright, !!data.licensed);
 
-        // Licensed (API.Bible) passage: report the view (assets/js/mvbr-fums.js).
-        if (data.fums_token && typeof window.mvbrReportFums === 'function') {
-            window.mvbrReportFums(data.fums_token, true);
-        }
-
         // Set read more link
         const readMoreLink = tooltip.querySelector('.mvbr-tooltip__read-more');
         const readMoreText = tooltip.querySelector('.mvbr-tooltip__read-more-text');

@@ -194,9 +194,7 @@ function mvbr_register_assets() {
 
 	wp_add_inline_style( 'mvbr-style', wp_strip_all_tags( 'a.' . $link_class . ' { ' . implode( ' ', $css_styles ) . ' } .mvbr-tooltip { --mvbr-accent: ' . $accent . '; }' ) );
 
-	// Read report of the versions licensed from API.Bible (FUMS), see the file.
-	wp_register_script( 'mvbr-fums', mvbr_asset_url( 'assets/js/mvbr-fums.js' ), array(), MVBR_VERSION, true );
-	wp_register_script( 'mvbr-tooltip', mvbr_asset_url( 'assets/js/mvbr-tooltip.js' ), array( 'mvbr-fums' ), MVBR_VERSION, true );
+	wp_register_script( 'mvbr-tooltip', mvbr_asset_url( 'assets/js/mvbr-tooltip.js' ), array(), MVBR_VERSION, true );
 
 	// Strings flow through __() so they're resolved against the site's
 	// textdomain. The copyright attribution comes from the cached catalogue

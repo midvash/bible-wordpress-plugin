@@ -246,17 +246,10 @@ class MVBR_Books {
 	const CATALOG_CACHE_KEY = 'mvbr_versions_v4';
 
 	/**
-	 * Versions with reserved rights, mapped to the openly licensed version of
-	 * the same language. The plugin key gets them from the API; this map is
-	 * only the fallback for a slug the cached catalogue does not list (an API
-	 * that ignores the key, or a version that really left), see
-	 * resolve_version().
-	 */
-	/**
 	 * Versions licensed from API.Bible (Bible Society of Brazil and Tyndale).
-	 * Their text may not be redistributed, so api.midvash.com does not serve
-	 * them: the plugin reads a short passage from MVBR_LICENSED_API_URL, shows
-	 * the publisher's notice with it and reports each view to API.Bible (FUMS).
+	 * Their text may not be redistributed: api.midvash.com serves them only to
+	 * the plugin key, a short passage at a time, and the plugin shows the
+	 * publisher's notice with it and reports each view to API.Bible (FUMS).
 	 */
 	const LICENSED_VERSIONS = array(
 		'ara'  => array( 'name' => 'Almeida Revista e Atualizada', 'shortName' => 'ARA', 'language' => 'pt-br' ),
@@ -295,6 +288,13 @@ class MVBR_Books {
 		return 'Text provided by API.Bible.';
 	}
 
+	/**
+	 * Versions with reserved rights, mapped to the openly licensed version of
+	 * the same language. The plugin key gets them from the API; this map is
+	 * only the fallback for a slug the cached catalogue does not list (an API
+	 * that ignores the key, or a version that really left), see
+	 * resolve_version().
+	 */
 	const RETIRED_VERSIONS = array(
 		// Portuguese (Brazil / Portugal).
 		'aa'      => 'almeida-livre',

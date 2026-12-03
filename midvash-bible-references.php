@@ -24,9 +24,6 @@ define( 'MVBR_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MVBR_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'MVBR_API_BASE_URL', 'https://api.midvash.com' );
 define( 'MVBR_SITE_URL', 'https://midvash.com' );
-// Passages of the versions licensed from API.Bible (MVBR_Books::LICENSED_VERSIONS),
-// which api.midvash.com does not serve.
-define( 'MVBR_LICENSED_API_URL', 'https://midvash.com/api/v1/plugin' );
 // Identifies the plugin to the Midvash API, which then serves every version
 // of midvash.com, including the ones with reserved rights. Sent only from PHP
 // (wp_remote_get), never to the visitor's browser. It is public in this open

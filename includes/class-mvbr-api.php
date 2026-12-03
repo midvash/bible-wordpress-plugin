@@ -239,22 +239,24 @@ class MVBR_API {
 	const LICENSED_CACHE_TTL = 604800; // 7 days.
 
 	/**
-	 * Fetches a passage of a version licensed from API.Bible (ARA, NVT, NLT…)
-	 * from MVBR_LICENSED_API_URL. The answer carries the publisher's notice
+	 * Fetches a passage of a version licensed from API.Bible (ARA, NVT, NLT…).
+	 * api.midvash.com serves these only to the plugin key (MVBR_PLUGIN_KEY),
+	 * one chapter and up to 25 verses per call, with the publisher's notice
 	 * (`copyright`), shown with the text, and a FUMS token (`fums_token`) the
-	 * visitor's browser reports (assets/js/mvbr-fums.js). One chapter at most,
-	 * up to 25 verses: a span into another chapter is not served.
+	 * visitor's browser reports (assets/js/mvbr-fums.js). A span into another
+	 * chapter is not served.
 	 *
 	 * @param array  $parsed  Result of MVBR_Books::parse_reference().
 	 * @param string $version Licensed version slug.
 	 * @return array|null Verse data or null on error.
 	 */
 	private function get_licensed( $parsed, $version ) {
-		if ( ! empty( $parsed['chapter_end'] ) ) {
+		if ( ! empty( $parsed['chapter_end'] ) || '' === MVBR_PLUGIN_KEY ) {
 			return null;
 		}
 
-		$cache_path = 'licensed:' . $this->build_api_path( $parsed, $version );
+		$path       = $this->build_api_path( $parsed, $version );
+		$cache_path = 'licensed:' . $path;
 		if ( $this->is_cache_enabled() ) {
 			$cached = $this->get_from_cache( $cache_path, $version );
 			if ( false !== $cached ) {
@@ -262,19 +264,12 @@ class MVBR_API {
 			}
 		}
 
-		$args = array(
-			'version' => $version,
-			'book'    => MVBR_Books::get_book_slug( $parsed['book_id'], 'en' ),
-			'chapter' => $parsed['chapter'],
-		);
-		if ( $parsed['verse'] ) {
-			$args['verses'] = $parsed['verse_end'] && $parsed['verse_end'] !== $parsed['verse']
-				? $parsed['verse'] . '-' . $parsed['verse_end']
-				: (string) $parsed['verse'];
+		$data = $this->make_request( $path );
+		if ( ! $data ) {
+			return null;
 		}
-
-		$data = $this->make_request( '/verses', $args, 1, MVBR_LICENSED_API_URL );
-		if ( ! $data || empty( $data['text'] ) || empty( $data['copyright'] ) ) {
+		$data = $this->with_text( $data );
+		if ( empty( $data['text'] ) || empty( $data['copyright'] ) ) {
 			return null;
 		}
 
@@ -282,21 +277,13 @@ class MVBR_API {
 			'version'    => $version,
 			'chapter'    => (int) $data['chapter'],
 			'verse'      => (int) $data['verse'],
-			'verse_end'  => (int) $data['verseEnd'],
+			'verse_end'  => ! empty( $data['verseEnd'] ) ? (int) $data['verseEnd'] : (int) $data['verse'] + count( (array) ( $data['verses'] ?? array() ) ) - 1,
 			'text'       => (string) $data['text'],
 			'copyright'  => (string) $data['copyright'],
 			'fums_token' => ! empty( $data['fumsToken'] ) ? (string) $data['fumsToken'] : '',
 			'licensed'   => true,
 			'reference'  => $this->display_reference( $parsed ),
 		);
-		// Numbered verses for the tooltip, only when they follow one another
-		// (a publisher may join "1-3" into one verse).
-		if ( ! empty( $data['verses'] ) && is_array( $data['verses'] ) && count( $data['verses'] ) > 1 ) {
-			$numbers = wp_list_pluck( $data['verses'], 'number' );
-			if ( range( $result['verse'], $result['verse'] + count( $numbers ) - 1 ) === array_map( 'intval', $numbers ) ) {
-				$result['verses'] = array_map( 'strval', wp_list_pluck( $data['verses'], 'text' ) );
-			}
-		}
 
 		if ( $this->is_cache_enabled() ) {
 			$this->save_to_cache( $cache_path, $version, $result, self::LICENSED_CACHE_TTL );
@@ -677,33 +664,22 @@ class MVBR_API {
 	}
 
 	/**
-	 * Adds the versions licensed from API.Bible to the API's catalogue, in
-	 * place of any entry with the same slug (they are served apart).
+	 * Marks the versions licensed from API.Bible in the API's catalogue (it
+	 * lists them only to the plugin key) and gives them the API.Bible credit
+	 * when the catalogue has no notice of its own.
 	 *
 	 * @param array $catalog Versions from /v1/versions.
 	 * @return array
 	 */
 	private function with_licensed_versions( $catalog ) {
-		$catalog = array_values(
-			array_filter(
-				$catalog,
-				function ( $v ) {
-					return ! isset( $v['slug'] ) || ! MVBR_Books::is_licensed( $v['slug'] );
-				}
-			)
-		);
-		foreach ( MVBR_Books::LICENSED_VERSIONS as $slug => $v ) {
-			$catalog[] = array(
-				'slug'            => $slug,
-				'name'            => $v['name'],
-				'shortName'       => $v['shortName'],
-				'language'        => $v['language'],
-				'hasOldTestament' => true,
-				'hasNewTestament' => true,
-				'restricted'      => true,
-				'licensed'        => true,
-				'copyright'       => MVBR_Books::licensed_attribution( $v['language'] ),
-			);
+		foreach ( $catalog as $i => $v ) {
+			if ( ! isset( $v['slug'] ) || ! MVBR_Books::is_licensed( $v['slug'] ) ) {
+				continue;
+			}
+			$catalog[ $i ]['licensed'] = true;
+			if ( empty( $v['copyright'] ) ) {
+				$catalog[ $i ]['copyright'] = MVBR_Books::licensed_attribution( MVBR_Books::LICENSED_VERSIONS[ $v['slug'] ]['language'] );
+			}
 		}
 		return $catalog;
 	}
@@ -801,8 +777,8 @@ class MVBR_API {
 		$locale  = $locale ? $locale : $this->locale;
 		$locale  = MVBR_Books::normalize_locale( $locale );
 		$version = MVBR_Books::resolve_version( $version ? $version : MVBR_Books::get_default_version( $locale ) );
-		// The verse of the day comes from api.midvash.com, which does not serve
-		// the versions licensed from API.Bible.
+		// The verse of the day is shown without the publisher's notice and the
+		// FUMS report the versions licensed from API.Bible need.
 		if ( MVBR_Books::is_licensed( $version ) ) {
 			$version = MVBR_Books::get_default_version( $locale );
 		}

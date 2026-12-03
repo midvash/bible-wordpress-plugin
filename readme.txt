@@ -117,7 +117,7 @@ The calls, what each one sends, and when:
 
 No personal data is sent: no IP address, no visitor ID, no cookies, no analytics.
 
-**Versions licensed from API.Bible** (ARA, ARC, NAA, NTLH, NVT, NLT, NTV and The Message) are not in the public API. For them the plugin calls `https://midvash.com/api/v1/plugin/verses` instead, also from your server and with the same headers. It sends the version slug, the book, the chapter and the verses (e.g. "ara", "john", "3", "16"), when a visitor hovers or prefetches a reference or a Bible Verse block renders. One chapter and up to 25 verses per call; cached for at most 7 days. The text is shown with the publisher's copyright notice and "Text provided by API.Bible".
+**Versions licensed from API.Bible** (ARA, ARC, NAA, NTLH, NVT, NLT, NTV and The Message) come from the same API, which serves them only to this plugin: one chapter and up to 25 verses per call, cached for at most 7 days. The text is shown with the publisher's copyright notice and "Text provided by API.Bible".
 
 API.Bible's terms require a read report (FUMS) for its text on the web. When a visitor opens a tooltip of one of those versions, or a Bible Verse block with one stays visible for 5 seconds, the **visitor's browser** sends one request to `https://fums.api.bible/f3` with the passage's token and two random ids kept in the browser's storage (one per device, one per session). As any web request, it reaches API.Bible with the visitor's IP address. Nothing is sent for the other versions, and known bots never send it.
 
@@ -132,7 +132,7 @@ If you deactivate the plugin, no further calls are made.
 
 == Privacy ==
 
-This plugin does **not** collect, store or transmit any visitor data. No cookies are set, no analytics scripts are loaded, no third-party trackers are injected. Verse lookups are anonymous: the upstream API receives only the verse reference being looked up, not who is looking it up. AJAX rate limiting buckets requests by a salted hash of the requester's IP that lives in the WordPress transient store for 60 seconds and is then discarded — the raw IP is never stored.
+This plugin does **not** collect, store or transmit any visitor data. No cookies are set, no analytics scripts are loaded, no third-party trackers are injected. Verse lookups are anonymous: the upstream API receives only the verse reference being looked up, not who is looking it up. AJAX rate limiting buckets requests by a salted hash of the requester's IP that lives in the WordPress transient store for 60 seconds and is then discarded — the raw IP is never stored. The one exception is the read report (FUMS) of the versions licensed from API.Bible, sent by the visitor's browser to API.Bible; see External services.
 
 == Screenshots ==
 

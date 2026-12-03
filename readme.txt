@@ -3,7 +3,7 @@ Contributors: midvash
 Tags: bible, biblia, bible verse, tooltip, gutenberg block
 Requires at least: 5.0
 Tested up to: 7.2
-Stable tag: 1.0.3
+Stable tag: 1.1.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -117,6 +117,8 @@ The calls, what each one sends, and when:
 
 No personal data is sent: no IP address, no visitor ID, no cookies, no analytics.
 
+**Versions licensed from API.Bible** (ARA, ARC, NAA, NTLH, NVT, NLT, NTV and The Message) come from the same API, which serves them only to this plugin: one chapter and up to 25 verses per call, cached for at most 7 days.
+
 * **Service provider.** Midvash (https://midvash.com)
 * **Terms of Service.** https://midvash.com/terms
 * **Privacy Policy.** https://midvash.com/privacy
@@ -135,6 +137,10 @@ This plugin does **not** collect, store or transmit any visitor data. No cookies
 4. Verse of the Day, from the `[mvbr_votd]` shortcode (also available as a widget).
 
 == Changelog ==
+
+= 1.1.0 =
+* **New:** eight versions licensed from API.Bible: ARA, ARC, NAA, NTLH and NVT in Portuguese, NLT and The Message in English, NTV in Spanish. Tooltips and the Bible Verse block show the passage (up to 25 verses).
+* **Changed:** the verse of the day stays in the language's default version when one of those is chosen.
 
 = 1.0.3 =
 * **Tested:** WordPress 7.2.
@@ -255,6 +261,9 @@ This plugin does **not** collect, store or transmit any visitor data. No cookies
 * Distributed via https://midvash.com/wordpress-plugin.
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Adds ARA, ARC, NAA, NTLH, NVT, NLT, NTV and The Message, licensed from API.Bible, in tooltips and the Bible Verse block.
 
 = 1.0.3 =
 Ready for WordPress 7.2: the Bible Verse block moves to block API version 3 and works in the iframed editor.

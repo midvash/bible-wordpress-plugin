@@ -228,6 +228,68 @@ class MVBR_API {
 	}
 
 	/**
+	 * Most references of a page prefetched in a licensed version, one call each.
+	 */
+	const MAX_LICENSED_PREFETCH = 20;
+
+	/**
+	 * Longest a licensed passage stays cached: API.Bible text must not be more
+	 * than 30 days old, and the Midvash copy is renewed within that window.
+	 */
+	const LICENSED_CACHE_TTL = 604800; // 7 days.
+
+	/**
+	 * Fetches a passage of a version licensed from API.Bible (ARA, NVT, NLT…).
+	 * api.midvash.com serves these only to the plugin key (MVBR_PLUGIN_KEY),
+	 * one chapter and up to 25 verses per call, shown with no notice. A span
+	 * into another
+	 * chapter is not served.
+	 *
+	 * @param array  $parsed  Result of MVBR_Books::parse_reference().
+	 * @param string $version Licensed version slug.
+	 * @return array|null Verse data or null on error.
+	 */
+	private function get_licensed( $parsed, $version ) {
+		if ( ! empty( $parsed['chapter_end'] ) || '' === MVBR_PLUGIN_KEY ) {
+			return null;
+		}
+
+		$path       = $this->build_api_path( $parsed, $version );
+		$cache_path = 'licensed:' . $path;
+		if ( $this->is_cache_enabled() ) {
+			$cached = $this->get_from_cache( $cache_path, $version );
+			if ( false !== $cached ) {
+				return $cached;
+			}
+		}
+
+		$data = $this->make_request( $path );
+		if ( ! $data ) {
+			return null;
+		}
+		$data = $this->with_text( $data );
+		if ( empty( $data['text'] ) ) {
+			return null;
+		}
+
+		$result = array(
+			'version'    => $version,
+			'chapter'    => (int) $data['chapter'],
+			'verse'      => (int) $data['verse'],
+			'verse_end'  => ! empty( $data['verseEnd'] ) ? (int) $data['verseEnd'] : (int) $data['verse'] + count( (array) ( $data['verses'] ?? array() ) ) - 1,
+			'text'       => (string) $data['text'],
+			'copyright'  => '',
+			'licensed'   => true,
+			'reference'  => $this->display_reference( $parsed ),
+		);
+
+		if ( $this->is_cache_enabled() ) {
+			$this->save_to_cache( $cache_path, $version, $result, self::LICENSED_CACHE_TTL );
+		}
+		return $result;
+	}
+
+	/**
 	 * Validates reference before making request
 	 *
 	 * @param string $reference Reference to validate.
@@ -274,6 +336,10 @@ class MVBR_API {
 		$parsed = $this->parse( $reference );
 		if ( ! $parsed ) {
 			return null;
+		}
+
+		if ( MVBR_Books::is_licensed( $version ) ) {
+			return $this->get_licensed( $parsed, $version );
 		}
 
 		if ( ! empty( $parsed['chapter_end'] ) ) {
@@ -336,6 +402,18 @@ class MVBR_API {
 		$version = $this->resolve_version( $version );
 		$results = array();
 		$misses  = array(); // canonical ref => input ref.
+
+		// Licensed versions have no batch route: one short call per reference,
+		// each cached like get_verse(). Capped so a cold page stays light.
+		if ( MVBR_Books::is_licensed( $version ) ) {
+			$references = array_slice( array_unique( array_map( 'trim', array_map( 'strval', $references ) ) ), 0, self::MAX_LICENSED_PREFETCH );
+			foreach ( $references as $reference ) {
+				if ( '' !== $reference ) {
+					$results[ $reference ] = $this->get_verse( $reference, $version );
+				}
+			}
+			return $results;
+		}
 
 		foreach ( $references as $reference ) {
 			$reference = trim( (string) $reference );
@@ -441,14 +519,15 @@ class MVBR_API {
 	 * @param string $path    API endpoint path (with leading slash).
 	 * @param array  $args    Query parameters.
 	 * @param int    $attempt Internal — recursion guard.
+	 * @param string $base    Base URL; the public API by default.
 	 * @return array|null Decoded JSON body or null on failure.
 	 */
-	private function make_request( $path, $args = array(), $attempt = 1 ) {
+	private function make_request( $path, $args = array(), $attempt = 1, $base = null ) {
 		$max_retries = 2;
 		$timeout     = isset( $this->options['timeout'] ) ? intval( $this->options['timeout'] ) : 5;
 		$timeout     = max( 1, min( 30, $timeout ) ); // Matches admin field constraint.
 
-		$url = $this->api_url . $path;
+		$url = ( $base ? $base : $this->api_url ) . $path;
 		if ( ! empty( $args ) ) {
 			$url = add_query_arg( $args, $url );
 		}
@@ -467,7 +546,7 @@ class MVBR_API {
 		if ( is_wp_error( $response ) ) {
 			if ( $attempt < $max_retries ) {
 				sleep( 1 );
-				return $this->make_request( $path, $args, $attempt + 1 );
+				return $this->make_request( $path, $args, $attempt + 1, $base );
 			}
 			return null;
 		}
@@ -476,7 +555,7 @@ class MVBR_API {
 
 		if ( $status_code >= 500 && $attempt < $max_retries ) {
 			sleep( 1 );
-			return $this->make_request( $path, $args, $attempt + 1 );
+			return $this->make_request( $path, $args, $attempt + 1, $base );
 		}
 
 		if ( 200 === $status_code ) {
@@ -537,10 +616,14 @@ class MVBR_API {
 	 * @param string $reference API path or reference used to build the key.
 	 * @param string $version Bible version slug.
 	 * @param array  $data Verse data to cache.
+	 * @param int    $max_ttl Upper bound for the configured TTL, in seconds (0 = none).
 	 */
-	private function save_to_cache( $reference, $version, $data ) {
+	private function save_to_cache( $reference, $version, $data, $max_ttl = 0 ) {
 		$key = $this->get_cache_key( $reference, $version );
 		$ttl = isset( $this->options['cache_ttl'] ) ? intval( $this->options['cache_ttl'] ) : 2592000;
+		if ( $max_ttl > 0 ) {
+			$ttl = min( $ttl, $max_ttl );
+		}
 		set_transient( $key, $data, $ttl );
 		wp_cache_set( $key, $data, self::CACHE_GROUP, min( $ttl, HOUR_IN_SECONDS ) );
 	}
@@ -569,12 +652,30 @@ class MVBR_API {
 
 		$result = $this->make_request( '/v1/versions' );
 		if ( $result && isset( $result['data'] ) && is_array( $result['data'] ) && ! empty( $result['data'] ) ) {
-			set_transient( $cache_key, $result['data'], 7 * DAY_IN_SECONDS );
-			return $result['data'];
+			$catalog = $this->with_licensed_versions( $result['data'] );
+			set_transient( $cache_key, $catalog, 7 * DAY_IN_SECONDS );
+			return $catalog;
 		}
 
 		set_transient( 'mvbr_versions_failed', 1, 15 * MINUTE_IN_SECONDS );
 		return null;
+	}
+
+	/**
+	 * Marks the versions licensed from API.Bible in the API's catalogue (it
+	 * lists them only to the plugin key). They are shown with no notice.
+	 *
+	 * @param array $catalog Versions from /v1/versions.
+	 * @return array
+	 */
+	private function with_licensed_versions( $catalog ) {
+		foreach ( $catalog as $i => $v ) {
+			if ( isset( $v['slug'] ) && MVBR_Books::is_licensed( $v['slug'] ) ) {
+				$catalog[ $i ]['licensed'] = true;
+				unset( $catalog[ $i ]['copyright'] );
+			}
+		}
+		return $catalog;
 	}
 
 	/**
@@ -670,6 +771,11 @@ class MVBR_API {
 		$locale  = $locale ? $locale : $this->locale;
 		$locale  = MVBR_Books::normalize_locale( $locale );
 		$version = MVBR_Books::resolve_version( $version ? $version : MVBR_Books::get_default_version( $locale ) );
+		// The verse of the day stays in the language's default version for the
+		// versions licensed from API.Bible.
+		if ( MVBR_Books::is_licensed( $version ) ) {
+			$version = MVBR_Books::get_default_version( $locale );
+		}
 
 		// Hashed: $version comes from the shortcode with no length limit, and a
 		// transient key longer than 172 characters would not be stored.

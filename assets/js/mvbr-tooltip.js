@@ -288,7 +288,8 @@
             '<p class="mvbr-tooltip__text">' + contentHtml + '</p>';
         
         // Attribution sent by the API with the text wins over the catalogue's.
-        setCopyright(tooltip, data.copyright || config.version_copyright);
+        // A version licensed from API.Bible shows no notice in the tooltip.
+        setCopyright(tooltip, data.licensed ? '' : (data.copyright || config.version_copyright));
 
         // Set read more link
         const readMoreLink = tooltip.querySelector('.mvbr-tooltip__read-more');

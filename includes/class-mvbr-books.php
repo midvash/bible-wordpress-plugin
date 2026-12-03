@@ -243,7 +243,33 @@ class MVBR_Books {
 	/**
 	 * Transient holding the API's version catalogue (MVBR_API::get_catalog()).
 	 */
-	const CATALOG_CACHE_KEY = 'mvbr_versions_v3';
+	const CATALOG_CACHE_KEY = 'mvbr_versions_v4';
+
+	/**
+	 * Versions licensed from API.Bible (Bible Society of Brazil and Tyndale).
+	 * Their text may not be redistributed: api.midvash.com serves them only to
+	 * the plugin key, a short passage at a time.
+	 */
+	const LICENSED_VERSIONS = array(
+		'ara'  => array( 'name' => 'Almeida Revista e Atualizada', 'shortName' => 'ARA', 'language' => 'pt-br' ),
+		'arc'  => array( 'name' => 'Almeida Revista e Corrigida', 'shortName' => 'ARC', 'language' => 'pt-br' ),
+		'naa'  => array( 'name' => 'Nova Almeida Atualizada', 'shortName' => 'NAA', 'language' => 'pt-br' ),
+		'ntlh' => array( 'name' => 'Nova Tradução na Linguagem de Hoje', 'shortName' => 'NTLH', 'language' => 'pt-br' ),
+		'nvt'  => array( 'name' => 'Nova Versão Transformadora', 'shortName' => 'NVT', 'language' => 'pt-br' ),
+		'nlt'  => array( 'name' => 'New Living Translation', 'shortName' => 'NLT', 'language' => 'en' ),
+		'msg'  => array( 'name' => 'The Message', 'shortName' => 'MSG', 'language' => 'en' ),
+		'ntv'  => array( 'name' => 'Nueva Traducción Viviente', 'shortName' => 'NTV', 'language' => 'es' ),
+	);
+
+	/**
+	 * Whether a version is licensed from API.Bible (see LICENSED_VERSIONS).
+	 *
+	 * @param string $slug Version slug (any case).
+	 * @return bool
+	 */
+	public static function is_licensed( $slug ) {
+		return isset( self::LICENSED_VERSIONS[ strtolower( trim( (string) $slug ) ) ] );
+	}
 
 	/**
 	 * Versions with reserved rights, mapped to the openly licensed version of
@@ -257,15 +283,10 @@ class MVBR_Books {
 		'aa'      => 'almeida-livre',
 		'jfaa'    => 'almeida-livre',
 		'acf'     => 'almeida-livre',
-		'ara'     => 'almeida-livre',
-		'arc'     => 'almeida-livre',
 		'as21'    => 'almeida-livre',
-		'naa'     => 'almeida-livre',
 		'kjf'     => 'almeida-livre',
 		'bpt'     => 'almeida-livre',
 		'nvi'     => 'onbv',
-		'nvt'     => 'onbv',
-		'ntlh'    => 'onbv',
 		'nbv'     => 'onbv',
 		'kja'     => 'onbv',
 		'msgpt'   => 'onbv',
@@ -273,11 +294,8 @@ class MVBR_Books {
 		// English.
 		'esv'     => 'bsb',
 		'niv'     => 'bsb',
-		'nlt'     => 'bsb',
-		'msg'     => 'bsb',
 		'nkjv'    => 'kjv',
 		// Spanish.
-		'ntv'     => 'rvr1909',
 		'nvies'   => 'rvr1909',
 		'rvr1960' => 'rvr1909',
 		// Italian.

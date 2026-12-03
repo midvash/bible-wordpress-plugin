@@ -211,16 +211,17 @@
 
     /**
      * Version copyright attribution: compact first line in the footer,
-     * full multi-line notice on hover via the title attribute.
+     * full multi-line notice on hover via the title attribute. A version
+     * licensed from API.Bible shows the whole notice, as its terms ask.
      */
-    function setCopyright(tooltip, notice) {
+    function setCopyright(tooltip, notice, full) {
         const copyrightEl = tooltip.querySelector('.mvbr-tooltip__copyright');
         if (!copyrightEl) {
             return;
         }
         const text  = typeof notice === 'string' ? notice : '';
         const lines = text.split('\n').map(function(l) { return l.trim(); }).filter(Boolean);
-        copyrightEl.textContent = lines[0] || '';
+        copyrightEl.textContent = full ? lines.join(' ') : (lines[0] || '');
         copyrightEl.title = text;
     }
 
@@ -288,7 +289,12 @@
             '<p class="mvbr-tooltip__text">' + contentHtml + '</p>';
         
         // Attribution sent by the API with the text wins over the catalogue's.
-        setCopyright(tooltip, data.copyright || config.version_copyright);
+        setCopyright(tooltip, data.copyright || config.version_copyright, !!data.licensed);
+
+        // Licensed (API.Bible) passage: report the view (assets/js/mvbr-fums.js).
+        if (data.fums_token && typeof window.mvbrReportFums === 'function') {
+            window.mvbrReportFums(data.fums_token, true);
+        }
 
         // Set read more link
         const readMoreLink = tooltip.querySelector('.mvbr-tooltip__read-more');

@@ -153,7 +153,14 @@ class MVBR_Block {
 			? '<small class="mvbr-verse__copyright">' . nl2br( esc_html( trim( $copyright ) ) ) . '</small>'
 			: '';
 
-		return '<blockquote class="mvbr-verse wp-block-midvash-bible-references-verse" itemscope itemtype="https://schema.org/Quotation">'
+		// Licensed (API.Bible) passage: the browser reports the view (FUMS).
+		$fums_attr = '';
+		if ( ! empty( $data['fums_token'] ) && is_string( $data['fums_token'] ) ) {
+			$fums_attr = ' data-mvbr-fums="' . esc_attr( $data['fums_token'] ) . '"';
+			wp_enqueue_script( 'mvbr-fums' );
+		}
+
+		return '<blockquote class="mvbr-verse wp-block-midvash-bible-references-verse"' . $fums_attr . ' itemscope itemtype="https://schema.org/Quotation">'
 			. '<p class="mvbr-verse__text" itemprop="text">' . esc_html( $text ) . '</p>'
 			. $ref_html
 			. $copyright_html

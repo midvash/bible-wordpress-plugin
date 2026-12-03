@@ -3,7 +3,7 @@
  * Plugin Name: Midvash Bible References
  * Plugin URI:  https://midvash.com/wordpress-plugin
  * Description: Automatically identifies Bible references in posts and creates links with tooltips via the Midvash service.
- * Version: 1.0.3
+ * Version: 1.1.0
  * Author: Midvash
  * Author URI: https://midvash.com
  * License: GPL v2 or later
@@ -19,11 +19,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Plugin constants.
-define( 'MVBR_VERSION', '1.0.3' );
+define( 'MVBR_VERSION', '1.1.0' );
 define( 'MVBR_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MVBR_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'MVBR_API_BASE_URL', 'https://api.midvash.com' );
 define( 'MVBR_SITE_URL', 'https://midvash.com' );
+// Passages of the versions licensed from API.Bible (MVBR_Books::LICENSED_VERSIONS),
+// which api.midvash.com does not serve.
+define( 'MVBR_LICENSED_API_URL', 'https://midvash.com/api/v1/plugin' );
 // Identifies the plugin to the Midvash API, which then serves every version
 // of midvash.com, including the ones with reserved rights. Sent only from PHP
 // (wp_remote_get), never to the visitor's browser. It is public in this open
@@ -194,7 +197,9 @@ function mvbr_register_assets() {
 
 	wp_add_inline_style( 'mvbr-style', wp_strip_all_tags( 'a.' . $link_class . ' { ' . implode( ' ', $css_styles ) . ' } .mvbr-tooltip { --mvbr-accent: ' . $accent . '; }' ) );
 
-	wp_register_script( 'mvbr-tooltip', mvbr_asset_url( 'assets/js/mvbr-tooltip.js' ), array(), MVBR_VERSION, true );
+	// Read report of the versions licensed from API.Bible (FUMS), see the file.
+	wp_register_script( 'mvbr-fums', mvbr_asset_url( 'assets/js/mvbr-fums.js' ), array(), MVBR_VERSION, true );
+	wp_register_script( 'mvbr-tooltip', mvbr_asset_url( 'assets/js/mvbr-tooltip.js' ), array( 'mvbr-fums' ), MVBR_VERSION, true );
 
 	// Strings flow through __() so they're resolved against the site's
 	// textdomain. The copyright attribution comes from the cached catalogue

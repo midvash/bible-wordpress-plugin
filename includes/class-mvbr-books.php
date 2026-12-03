@@ -243,7 +243,7 @@ class MVBR_Books {
 	/**
 	 * Transient holding the API's version catalogue (MVBR_API::get_catalog()).
 	 */
-	const CATALOG_CACHE_KEY = 'mvbr_versions_v3';
+	const CATALOG_CACHE_KEY = 'mvbr_versions_v4';
 
 	/**
 	 * Versions with reserved rights, mapped to the openly licensed version of
@@ -252,20 +252,58 @@ class MVBR_Books {
 	 * that ignores the key, or a version that really left), see
 	 * resolve_version().
 	 */
+	/**
+	 * Versions licensed from API.Bible (Bible Society of Brazil and Tyndale).
+	 * Their text may not be redistributed, so api.midvash.com does not serve
+	 * them: the plugin reads a short passage from MVBR_LICENSED_API_URL, shows
+	 * the publisher's notice with it and reports each view to API.Bible (FUMS).
+	 */
+	const LICENSED_VERSIONS = array(
+		'ara'  => array( 'name' => 'Almeida Revista e Atualizada', 'shortName' => 'ARA', 'language' => 'pt-br' ),
+		'arc'  => array( 'name' => 'Almeida Revista e Corrigida', 'shortName' => 'ARC', 'language' => 'pt-br' ),
+		'naa'  => array( 'name' => 'Nova Almeida Atualizada', 'shortName' => 'NAA', 'language' => 'pt-br' ),
+		'ntlh' => array( 'name' => 'Nova Tradução na Linguagem de Hoje', 'shortName' => 'NTLH', 'language' => 'pt-br' ),
+		'nvt'  => array( 'name' => 'Nova Versão Transformadora', 'shortName' => 'NVT', 'language' => 'pt-br' ),
+		'nlt'  => array( 'name' => 'New Living Translation', 'shortName' => 'NLT', 'language' => 'en' ),
+		'msg'  => array( 'name' => 'The Message', 'shortName' => 'MSG', 'language' => 'en' ),
+		'ntv'  => array( 'name' => 'Nueva Traducción Viviente', 'shortName' => 'NTV', 'language' => 'es' ),
+	);
+
+	/**
+	 * Whether a version is licensed from API.Bible (see LICENSED_VERSIONS).
+	 *
+	 * @param string $slug Version slug (any case).
+	 * @return bool
+	 */
+	public static function is_licensed( $slug ) {
+		return isset( self::LICENSED_VERSIONS[ strtolower( trim( (string) $slug ) ) ] );
+	}
+
+	/**
+	 * Line API.Bible asks to show with its text, in the version's language.
+	 *
+	 * @param string $language Version language (pt-br, en, es).
+	 * @return string
+	 */
+	public static function licensed_attribution( $language ) {
+		if ( 0 === strpos( $language, 'pt' ) ) {
+			return 'Texto fornecido por API.Bible.';
+		}
+		if ( 0 === strpos( $language, 'es' ) ) {
+			return 'Texto proporcionado por API.Bible.';
+		}
+		return 'Text provided by API.Bible.';
+	}
+
 	const RETIRED_VERSIONS = array(
 		// Portuguese (Brazil / Portugal).
 		'aa'      => 'almeida-livre',
 		'jfaa'    => 'almeida-livre',
 		'acf'     => 'almeida-livre',
-		'ara'     => 'almeida-livre',
-		'arc'     => 'almeida-livre',
 		'as21'    => 'almeida-livre',
-		'naa'     => 'almeida-livre',
 		'kjf'     => 'almeida-livre',
 		'bpt'     => 'almeida-livre',
 		'nvi'     => 'onbv',
-		'nvt'     => 'onbv',
-		'ntlh'    => 'onbv',
 		'nbv'     => 'onbv',
 		'kja'     => 'onbv',
 		'msgpt'   => 'onbv',
@@ -273,11 +311,8 @@ class MVBR_Books {
 		// English.
 		'esv'     => 'bsb',
 		'niv'     => 'bsb',
-		'nlt'     => 'bsb',
-		'msg'     => 'bsb',
 		'nkjv'    => 'kjv',
 		// Spanish.
-		'ntv'     => 'rvr1909',
 		'nvies'   => 'rvr1909',
 		'rvr1960' => 'rvr1909',
 		// Italian.

@@ -3,7 +3,7 @@ Contributors: midvash
 Tags: bible, biblia, bible verse, tooltip, gutenberg block
 Requires at least: 5.0
 Tested up to: 7.2
-Stable tag: 1.0.3
+Stable tag: 1.1.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -117,6 +117,13 @@ The calls, what each one sends, and when:
 
 No personal data is sent: no IP address, no visitor ID, no cookies, no analytics.
 
+**Versions licensed from API.Bible** (ARA, ARC, NAA, NTLH, NVT, NLT, NTV and The Message) are not in the public API. For them the plugin calls `https://midvash.com/api/v1/plugin/verses` instead, also from your server and with the same headers. It sends the version slug, the book, the chapter and the verses (e.g. "ara", "john", "3", "16"), when a visitor hovers or prefetches a reference or a Bible Verse block renders. One chapter and up to 25 verses per call; cached for at most 7 days. The text is shown with the publisher's copyright notice and "Text provided by API.Bible".
+
+API.Bible's terms require a read report (FUMS) for its text on the web. When a visitor opens a tooltip of one of those versions, or a Bible Verse block with one stays visible for 5 seconds, the **visitor's browser** sends one request to `https://fums.api.bible/f3` with the passage's token and two random ids kept in the browser's storage (one per device, one per session). As any web request, it reaches API.Bible with the visitor's IP address. Nothing is sent for the other versions, and known bots never send it.
+
+* **Service provider.** API.Bible, by American Bible Society (https://api.bible)
+* **Terms of Service and Privacy Policy.** https://api.bible/terms-and-conditions
+
 * **Service provider.** Midvash (https://midvash.com)
 * **Terms of Service.** https://midvash.com/terms
 * **Privacy Policy.** https://midvash.com/privacy
@@ -135,6 +142,11 @@ This plugin does **not** collect, store or transmit any visitor data. No cookies
 4. Verse of the Day, from the `[mvbr_votd]` shortcode (also available as a widget).
 
 == Changelog ==
+
+= 1.1.0 =
+* **New:** eight versions licensed from API.Bible: ARA, ARC, NAA, NTLH and NVT in Portuguese, NLT and The Message in English, NTV in Spanish. Tooltips and the Bible Verse block show the passage (up to 25 verses) with the publisher's notice and "Text provided by API.Bible".
+* **New:** for those versions only, the visitor's browser reports each view to API.Bible (FUMS), as its terms require. See External services.
+* **Changed:** the verse of the day stays in the language's default version when one of those is chosen.
 
 = 1.0.3 =
 * **Tested:** WordPress 7.2.
@@ -255,6 +267,9 @@ This plugin does **not** collect, store or transmit any visitor data. No cookies
 * Distributed via https://midvash.com/wordpress-plugin.
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Adds ARA, ARC, NAA, NTLH, NVT, NLT, NTV and The Message, licensed from API.Bible, with the publisher's notice and API.Bible's read report.
 
 = 1.0.3 =
 Ready for WordPress 7.2: the Bible Verse block moves to block API version 3 and works in the iframed editor.
